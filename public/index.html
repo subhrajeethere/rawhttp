@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>rawhttp dashboard</title>
+<style>
+:root{color-scheme:light dark}
+body{font-family:system-ui,sans-serif;max-width:32rem;margin:3rem auto;padding:0 1rem}
+pre{border:1px solid #8886;border-radius:8px;padding:1rem;overflow:auto}
+</style>
+<h1>rawhttp live stats</h1>
+<pre id="out">Loading…</pre>
+<script>
+async function refresh(){
+  const out=document.getElementById('out');
+  try{out.textContent=JSON.stringify(await (await fetch('/api/stats')).json(),null,2)}
+  catch{out.textContent='Server unreachable'}
+}
+refresh();setInterval(refresh,2000);
+</script>
+</html>

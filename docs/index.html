@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>rawhttp: an HTTP server from raw sockets</title>
+<style>
+:root{--bg:#f7f8fa;--card:#fff;--text:#17202a;--line:#d5dbe3;--accent:#0b7285;color-scheme:light dark}
+@media(prefers-color-scheme:dark){:root{--bg:#0f141a;--card:#18212b;--text:#e6edf3;--line:#2d3a48;--accent:#4dd4e8}}
+body{background:var(--bg);color:var(--text);font-family:system-ui,sans-serif;max-width:52rem;margin:0 auto;padding:2rem 1rem}
+h1{font-size:2rem;margin-bottom:.25rem}
+.row{display:flex;flex-wrap:wrap;gap:.5rem;margin:1rem 0}
+button,.step{border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:8px;padding:.5rem .8rem;font:inherit}
+button{cursor:pointer}
+button[aria-pressed=true],.step.on{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
+.step{flex:1;text-align:center;transition:.3s}
+pre{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:1rem;white-space:pre-wrap;word-break:break-word}
+.note{opacity:.75;font-size:.9rem}
+</style>
+<h1>rawhttp</h1>
+<p>An HTTP/1.1 server written in Python on raw TCP sockets.</p>
+<p class="note">This page is a simulation. It replays responses recorded from the real server; no backend runs here.</p>
+<div class="row" id="buttons"></div>
+<div class="row" id="steps"></div>
+<h2>Request</h2><pre id="req"></pre>
+<h2>Response</h2><pre id="res"></pre>
+<script src="samples.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const steps=['TCP handshake','Read','Parse','Route','Respond','Close'].map(t=>{
+  const d=document.createElement('div');d.className='step';d.textContent=t;$('steps').append(d);return d});
+let timers=[];
+function play(sample,button){
+  timers.forEach(clearTimeout);
+  [...$('buttons').children].forEach(b=>b.setAttribute('aria-pressed',b===button));
+  $('req').textContent=sample.request;$('res').textContent='…';
+  const code=+sample.response.split(' ')[1];
+  const skip=[400,408].includes(code)?['Route']:[];
+  steps.forEach(s=>s.classList.remove('on'));
+  steps.filter(s=>!skip.includes(s.textContent)).forEach((s,i)=>timers.push(setTimeout(()=>{
+    steps.forEach(x=>x.classList.toggle('on',x===s));
+    if(s.textContent==='Respond')$('res').textContent=sample.response;
+  },i*500)));
+}
+SAMPLES.forEach(sample=>{
+  const b=document.createElement('button');b.textContent=sample.name;b.onclick=()=>play(sample,b);$('buttons').append(b)});
+$('buttons').firstChild.click();
+</script>
+</html>
